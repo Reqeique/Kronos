@@ -254,7 +254,7 @@ export default function CreateTaskModal({
 
     return (
         <Dialog open onOpenChange={(val) => !val && onClose()}>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-[500px] p-6">
                 <DialogHeader>
                     <DialogTitle>New Task</DialogTitle>
                     <DialogDescription>

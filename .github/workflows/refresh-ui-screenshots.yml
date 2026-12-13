@@ -1,0 +1,90 @@
+name: Build & Refresh UI Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feat/sse-globalthis-singleton
+    paths:
+      - "src/components/**"
+      - "src/app/globals.css"
+      - "src/app/layout.tsx"
+      - "seed_mocks.js"
+      - ".github/workflows/refresh-ui-screenshots.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-screenshot:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    env:
+      DATABASE_URL: "file:./prisma/dev.db"
+      AUTH_SECRET: "kronos-ci-screenshot-secret-key-0123456789"
+      NEXTAUTH_SECRET: "kronos-ci-screenshot-secret-key-0123456789"
+      NEXTAUTH_URL: "http://localhost:3737"
+      KRONOS_PORT: "3737"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Prisma client & push SQLite schema
+        run: |
+          npx prisma generate
+          npx prisma db push --force-reset
+          node seed_mocks.js
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build Next.js production bundle
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture updated light-mode & overview screenshots
+        run: |
+          npx next start -p 3737 > /tmp/kronos-next.log 2>&1 &
+          SERVER_PID=$!
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3737/login >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          OUT_PATH=docs/assets/dashboard-demo.png BASE_URL=http://localhost:3737 node scripts/capture-dashboard-screenshot.mjs
+          OUT_DIR=docs/assets/screenshots-light BASE_URL=http://localhost:3737 node scripts/capture-all-screenshots.mjs
+
+          cp -f docs/assets/screenshots-light/02-dashboard-overview.png docs/assets/screenshots-light/01-dashboard-overview-light.png || true
+          cp -f docs/assets/screenshots-light/03-dashboard-task-runs.png docs/assets/screenshots-light/02-dashboard-task-runs-light.png || true
+          cp -f docs/assets/screenshots-light/04-dashboard-calendar.png docs/assets/screenshots-light/03-calendar-light.png || true
+          cp -f docs/assets/screenshots-light/08-settings-modal.png docs/assets/screenshots-light/03-settings-modal-light.png || true
+          cp -f docs/assets/dashboard-demo.png docs/assets/dashboard-debug.png || true
+
+          kill $SERVER_PID || true
+
+      - name: Commit updated screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ui): refresh coss ui screenshots [skip ci]"
+            git push
+          else
+            echo "No screenshot changes to commit."
+          fi
