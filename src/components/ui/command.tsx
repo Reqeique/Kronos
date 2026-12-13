@@ -22,7 +22,7 @@ const Command = React.forwardRef<
 ))
 Command.displayName = CommandPrimitive.displayName
 
-const CommandDialog = ({ children, ...props }: React.ComponentProps<typeof Dialog>) => {
+const CommandDialog = ({ children, ...props }: Omit<React.ComponentProps<typeof Dialog>, "children"> & { children?: React.ReactNode }) => {
   return (
     <Dialog {...props}>
       <DialogContent className="overflow-hidden p-0">
