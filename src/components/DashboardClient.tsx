@@ -171,7 +171,7 @@ export default function DashboardClient({
 }) {
   const [agents, setAgents] = useState<Agent[]>(initialAgents)
   const [taskRuns, setTaskRuns] = useState<TaskRun[]>(initialTaskRuns)
-  const [view, setView] = useState<CalView>("dayGridMonth")
+  const [view, setView] = useState<CalView>("timeGridWeek")
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [selectedRange, setSelectedRange] = useState<{ start: Date; end: Date } | null>(null)
   const [selectedTaskRunId, setSelectedTaskRunId] = useState<string | null>(null)
@@ -380,7 +380,7 @@ export default function DashboardClient({
                     </CardHeader>
                     <CardContent className="p-0">
                       <div className="flex min-h-[620px]">
-                        <div className="flex-1 p-4 md:p-6">
+                        <div className="flex-1 border-t border-border">
                           <CalendarView
                             key={view}
                             events={events}
