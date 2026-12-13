@@ -1,17 +1,18 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import { EyeIcon, SendIcon } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/StatusBadge"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+  CardFrame,
+  CardFrameAction,
+  CardFrameDescription,
+  CardFrameHeader,
+  CardFrameTitle,
 } from "@/components/ui/card"
 import {
   Table,
@@ -26,6 +27,8 @@ export interface TaskRunTableItem {
   id: string
   agentId: string
   taskBody: string
+  sessionTitle?: string | null
+  latestAgentMessage?: string | null
   status: string
   schedulingMode: string
   scheduledAt: string
@@ -34,16 +37,6 @@ export interface TaskRunTableItem {
   timeoutMinutes: number
   slackChannelId: string | null
   agent?: { alias: string; name: string }
-}
-
-const STATUS_COLORS: Record<string, string> = {
-  SCHEDULED: "#6b7280",
-  DISPATCHED: "#3b82f6",
-  IN_PROGRESS: "#2563eb",
-  WAITING: "#eab308",
-  COMPLETED: "#22c55e",
-  FAILED: "#ef4444",
-  TIMED_OUT: "#f97316",
 }
 
 function formatDate(value: string) {
@@ -89,97 +82,107 @@ export function TaskRunsTable({ taskRuns, onOpenDetails }: TaskRunsTableProps) {
 
   return (
     <div className="px-4 lg:px-6">
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle>Latest Task Runs</CardTitle>
-          <CardDescription>
+      <CardFrame>
+        <CardFrameHeader>
+          <CardFrameTitle>Latest Task Runs</CardFrameTitle>
+          <CardFrameDescription>
             Recent scheduled and in-flight runs across your agents.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-hidden rounded-lg border">
-            <Table>
-              <TableHeader className="bg-muted/40">
+          </CardFrameDescription>
+          <CardFrameAction>
+            <Badge variant="secondary" size="sm" className="font-mono">
+              {taskRuns.length} {taskRuns.length === 1 ? "run" : "runs"}
+            </Badge>
+          </CardFrameAction>
+        </CardFrameHeader>
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader className="bg-muted/40">
+              <TableRow>
+                <TableHead className="pl-4 font-mono text-[11px] uppercase tracking-wider">Task</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-wider">Agent</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-wider">Status</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-wider">Mode</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-wider">Scheduled</TableHead>
+                <TableHead className="font-mono text-[11px] uppercase tracking-wider">Duration</TableHead>
+                <TableHead className="pr-4 text-right font-mono text-[11px] uppercase tracking-wider">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {taskRuns.length === 0 ? (
                 <TableRow>
-                  <TableHead>Task</TableHead>
-                  <TableHead>Agent</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Mode</TableHead>
-                  <TableHead>Scheduled</TableHead>
-                  <TableHead>Duration</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                    No task runs yet. Create your first task from the header or sidebar.
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {taskRuns.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="h-20 text-center text-muted-foreground">
-                      No task runs yet. Create your first task from the header or sidebar.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  taskRuns.map((run) => {
-                    const canDispatch =
-                      run.status === "SCHEDULED" &&
-                      run.schedulingMode !== "OBSERVED" &&
-                      Boolean(run.slackChannelId)
+              ) : (
+                taskRuns.map((run) => {
+                  const canDispatch =
+                    run.status === "SCHEDULED" &&
+                    run.schedulingMode !== "OBSERVED" &&
+                    Boolean(run.slackChannelId)
 
-                    const color = STATUS_COLORS[run.status] ?? STATUS_COLORS.SCHEDULED
-
-                    return (
-                      <TableRow key={run.id}>
-                        <TableCell className="max-w-[360px] truncate font-medium" title={run.taskBody}>
-                          {run.taskBody}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          @{run.agent?.alias ?? "unknown"}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge status={run.status} size="sm" />
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs">
-                            {run.schedulingMode}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {formatDate(run.scheduledAt)}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {formatDuration(run.startedAt, run.completedAt)}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center justify-end gap-2">
-                            {canDispatch && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={dispatchingId === run.id}
-                                onClick={() => void handleDispatchNow(run.id)}
-                              >
-                                <SendIcon className="mr-1 size-3.5" />
-                                {dispatchingId === run.id ? "Sending" : "Dispatch"}
-                              </Button>
-                            )}
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => onOpenDetails(run.id)}
-                            >
-                              <EyeIcon className="mr-1 size-3.5" />
-                              Details
-                            </Button>
+                  return (
+                    <TableRow key={run.id}>
+                      <TableCell className="max-w-[360px] pl-4 font-medium" title={run.taskBody}>
+                        <div className="truncate text-foreground">
+                          {run.sessionTitle ?? run.taskBody}
+                        </div>
+                        {run.latestAgentMessage ? (
+                          <div className="mt-1 truncate text-xs font-normal text-muted-foreground">
+                            {run.latestAgentMessage}
                           </div>
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" size="sm" className="font-mono">
+                          @{run.agent?.alias ?? "unknown"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge status={run.status} size="sm" />
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" size="sm" className="font-mono">
+                          {run.schedulingMode}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {formatDate(run.scheduledAt)}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs tabular-nums">
+                        {formatDuration(run.startedAt, run.completedAt)}
+                      </TableCell>
+                      <TableCell className="pr-4 text-right">
+                        <div className="flex justify-end gap-1.5">
+                          {canDispatch ? (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              disabled={dispatchingId === run.id}
+                              onClick={() => handleDispatchNow(run.id)}
+                            >
+                              <SendIcon className="size-3" />
+                              {dispatchingId === run.id ? "Sending..." : "Dispatch"}
+                            </Button>
+                          ) : null}
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            onClick={() => onOpenDetails(run.id)}
+                          >
+                            <EyeIcon className="size-3" />
+                            Details
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      </CardFrame>
     </div>
   )
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./components.css";
-import "@schedule-x/theme-shadcn/dist/index.css";
 
 export const metadata: Metadata = {
     title: "Kronos — AI Agent Time Intelligence",
