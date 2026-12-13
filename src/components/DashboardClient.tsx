@@ -383,7 +383,7 @@ export default function DashboardClient({
                     </CardHeader>
                     <CardContent className="p-0">
                       <div className="flex min-h-[620px]">
-                        <div className="flex-1 p-4 md:p-6">
+                        <div className="flex-1 border-t border-border">
                           <CalendarView
                             key={view}
                             events={events}
