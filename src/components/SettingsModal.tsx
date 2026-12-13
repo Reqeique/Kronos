@@ -10,8 +10,12 @@ import {
     DialogContent,
     DialogDescription,
     DialogHeader,
+    DialogFooter,
+    DialogPanel,
+    DialogPopup,
     DialogTitle,
 } from "@/components/ui/dialog"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
@@ -103,7 +107,7 @@ export default function SettingsModal({ isOpen, onClose, onAgentCreated }: Setti
 
     return (
         <Dialog open={isOpen} onOpenChange={(val) => !val && onClose()}>
-            <DialogContent className="sm:max-w-[425px] p-6">
+            <DialogPopup className="max-w-md">
                 <DialogHeader>
                     <DialogTitle>Settings</DialogTitle>
                     <DialogDescription>
@@ -111,13 +115,16 @@ export default function SettingsModal({ isOpen, onClose, onAgentCreated }: Setti
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-6 py-4">
+                <DialogPanel scrollFade={false} className="space-y-5">
                     <div className="space-y-2">
-                        <Label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                        <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                             Bridge Token
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                            Use this token with the CLI: <code className="bg-muted px-1 rounded">kronos login [token]</code>
+                            Use this token with the CLI:{" "}
+                            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
+                                kronos login [token]
+                            </code>
                         </p>
                         <div className="flex gap-2">
                             <Input
@@ -127,15 +134,21 @@ export default function SettingsModal({ isOpen, onClose, onAgentCreated }: Setti
                                 className="font-mono text-xs"
                             />
                             {token ? (
-                                <Button size="icon" variant="outline" onClick={copyToClipboard}>
-                                    {copied ? <CheckIcon className="h-4 w-4 text-green-500" /> : <CopyIcon className="h-4 w-4" />}
+                                <Button size="icon" variant="outline" onClick={copyToClipboard} aria-label="Copy token">
+                                    {copied ? <CheckIcon className="text-emerald-500" /> : <CopyIcon />}
                                 </Button>
                             ) : (
-                                <Button size="icon" variant="outline" onClick={generateToken} disabled={isGeneratingToken}>
+                                <Button
+                                    size="icon"
+                                    variant="outline"
+                                    onClick={generateToken}
+                                    disabled={isGeneratingToken}
+                                    aria-label="Generate token"
+                                >
                                     {isGeneratingToken ? (
-                                        <Loader2Icon className="h-4 w-4 animate-spin" />
+                                        <Loader2Icon className="animate-spin" />
                                     ) : (
-                                        <RefreshCwIcon className="h-4 w-4" />
+                                        <RefreshCwIcon />
                                     )}
                                 </Button>
                             )}
@@ -144,11 +157,11 @@ export default function SettingsModal({ isOpen, onClose, onAgentCreated }: Setti
 
                     <Separator />
 
-                    <form onSubmit={createAgent} className="space-y-4">
-                        <Label className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    <form id="create-agent-form" onSubmit={createAgent} className="space-y-3.5">
+                        <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                             Create Agent Alias
                         </Label>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <Label htmlFor="agent-name">Display Name</Label>
                             <Input
                                 id="agent-name"
@@ -157,33 +170,41 @@ export default function SettingsModal({ isOpen, onClose, onAgentCreated }: Setti
                                 onChange={(e) => setNewAgentName(e.target.value)}
                             />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <Label htmlFor="agent-alias">Alias (@handle)</Label>
-                            <div className="relative">
-                                <span className="absolute left-3 top-2.5 text-muted-foreground">@</span>
-                                <Input
+                            <InputGroup>
+                                <InputGroupAddon className="font-mono text-muted-foreground">
+                                    @
+                                </InputGroupAddon>
+                                <InputGroupInput
                                     id="agent-alias"
-                                    className="pl-7"
                                     placeholder="my-agent"
+                                    className="font-mono"
                                     value={newAgentAlias}
-                                    onChange={(e) => setNewAgentAlias(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                                    onChange={(e) =>
+                                        setNewAgentAlias(
+                                            e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+                                        )
+                                    }
                                 />
-                            </div>
-                            <p className="text-[10px] text-muted-foreground">
+                            </InputGroup>
+                            <p className="text-[11px] text-muted-foreground">
                                 Lowercase letters, numbers, and hyphens only.
                             </p>
                         </div>
-                        <Button type="submit" className="w-full" disabled={isCreatingAgent}>
-                            {isCreatingAgent ? (
-                                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                                <PlusIcon className="mr-2 h-4 w-4" />
-                            )}
-                            {isCreatingAgent ? "Creating..." : "Create Agent"}
-                        </Button>
                     </form>
-                </div>
-            </DialogContent>
+                </DialogPanel>
+
+                <DialogFooter>
+                    <Button type="button" variant="outline" onClick={onClose}>
+                        Close
+                    </Button>
+                    <Button type="submit" form="create-agent-form" loading={isCreatingAgent}>
+                        <PlusIcon className="size-4" />
+                        Create Agent
+                    </Button>
+                </DialogFooter>
+            </DialogPopup>
         </Dialog>
     )
 }

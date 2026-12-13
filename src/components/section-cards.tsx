@@ -3,6 +3,7 @@ import { ActivityIcon, BotIcon, CheckCircle2Icon, TimerIcon } from "lucide-react
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
+  CardAction,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -20,83 +21,97 @@ interface SectionCardsProps {
 
 export function SectionCards({ stats }: SectionCardsProps) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4 px-4 lg:px-6">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4 px-4 lg:px-6">
       <Card className="@container/card">
-        <CardHeader className="relative">
-          <CardDescription>Active Tasks</CardDescription>
-          <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
+        <CardHeader>
+          <CardDescription className="font-mono text-xs uppercase tracking-wider">
+            Active Tasks
+          </CardDescription>
+          <CardTitle className="font-mono text-2xl font-semibold tabular-nums @[240px]/card:text-3xl">
             {stats.active}
           </CardTitle>
-          <div className="absolute right-4 top-4">
-            <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-              <ActivityIcon className="size-3" />
+          <CardAction>
+            <Badge variant="outline" size="sm" className="font-mono">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-blue-500" />
               Live
             </Badge>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Running right now <ActivityIcon className="size-4" />
+        <CardFooter className="flex-col items-start gap-1 text-xs">
+          <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-foreground">
+            <ActivityIcon className="size-3.5 text-muted-foreground" />
+            Running right now
           </div>
           <div className="text-muted-foreground">SSE synced status updates</div>
         </CardFooter>
       </Card>
+
       <Card className="@container/card">
-        <CardHeader className="relative">
-          <CardDescription>Completed Today</CardDescription>
-          <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
+        <CardHeader>
+          <CardDescription className="font-mono text-xs uppercase tracking-wider">
+            Completed Today
+          </CardDescription>
+          <CardTitle className="font-mono text-2xl font-semibold tabular-nums @[240px]/card:text-3xl">
             {stats.completedToday}
           </CardTitle>
-          <div className="absolute right-4 top-4">
-            <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-              <CheckCircle2Icon className="size-3" />
+          <CardAction>
+            <Badge variant="outline" size="sm" className="font-mono">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
               Done
             </Badge>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Finished in the last 24h <CheckCircle2Icon className="size-4" />
+        <CardFooter className="flex-col items-start gap-1 text-xs">
+          <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-foreground">
+            <CheckCircle2Icon className="size-3.5 text-muted-foreground" />
+            Finished in the last 24h
           </div>
           <div className="text-muted-foreground">Completion path tracked</div>
         </CardFooter>
       </Card>
+
       <Card className="@container/card">
-        <CardHeader className="relative">
-          <CardDescription>Agents Online</CardDescription>
-          <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
+        <CardHeader>
+          <CardDescription className="font-mono text-xs uppercase tracking-wider">
+            Agents Online
+          </CardDescription>
+          <CardTitle className="font-mono text-2xl font-semibold tabular-nums @[240px]/card:text-3xl">
             {stats.agentsOnline}
           </CardTitle>
-          <div className="absolute right-4 top-4">
-            <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-              <BotIcon className="size-3" />
+          <CardAction>
+            <Badge variant="outline" size="sm" className="font-mono">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
               Agents
             </Badge>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Available for scheduling <BotIcon className="size-4" />
+        <CardFooter className="flex-col items-start gap-1 text-xs">
+          <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-foreground">
+            <BotIcon className="size-3.5 text-muted-foreground" />
+            Available for scheduling
           </div>
           <div className="text-muted-foreground">Based on last active signal</div>
         </CardFooter>
       </Card>
+
       <Card className="@container/card">
-        <CardHeader className="relative">
-          <CardDescription>Avg Duration</CardDescription>
-          <CardTitle className="@[250px]/card:text-3xl text-2xl font-semibold tabular-nums">
+        <CardHeader>
+          <CardDescription className="font-mono text-xs uppercase tracking-wider">
+            Avg Duration
+          </CardDescription>
+          <CardTitle className="font-mono text-2xl font-semibold tabular-nums @[240px]/card:text-3xl">
             {stats.avgDuration ?? "-"}
           </CardTitle>
-          <div className="absolute right-4 top-4">
-            <Badge variant="outline" className="flex gap-1 rounded-lg text-xs">
-              <TimerIcon className="size-3" />
+          <CardAction>
+            <Badge variant="outline" size="sm" className="font-mono">
               Runtime
             </Badge>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Completed task average <TimerIcon className="size-4" />
+        <CardFooter className="flex-col items-start gap-1 text-xs">
+          <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-foreground">
+            <TimerIcon className="size-3.5 text-muted-foreground" />
+            Completed task average
           </div>
           <div className="text-muted-foreground">Based on started to completed</div>
         </CardFooter>

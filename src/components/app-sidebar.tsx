@@ -3,13 +3,14 @@
 import * as React from "react"
 import {
   BotIcon,
-  ChartNoAxesCombinedIcon,
   CalendarRangeIcon,
+  ChartNoAxesCombinedIcon,
   Link2Icon,
   ListTodoIcon,
   PlusCircleIcon,
 } from "lucide-react"
 
+import { KronosMark } from "@/components/KronosMark"
 import { NavUser } from "@/components/nav-user"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -60,15 +61,20 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="border-b border-sidebar-border px-3 py-2.5">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="h-10" asChild>
-              <a href="/dashboard">
-                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  K
-                </div>
-                <span className="text-base font-semibold">Kronos</span>
+            <SidebarMenuButton className="h-9 px-2" asChild>
+              <a href="/dashboard" className="flex items-center gap-2.5">
+                <span className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-xs/5">
+                  <KronosMark className="size-4" />
+                </span>
+                <span className="font-heading text-sm font-semibold tracking-tight text-foreground">
+                  Kronos
+                </span>
+                <Badge variant="outline" size="sm" className="ml-auto font-mono text-[10px]">
+                  ACP
+                </Badge>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -77,7 +83,9 @@ export function AppSidebar({
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarGroupLabel className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            Workspace
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -126,9 +134,9 @@ export function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>
-            Agents
-            <Badge variant="outline" className="ml-2 text-[10px]">
+          <SidebarGroupLabel className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span>Agents</span>
+            <Badge variant="outline" size="sm" className="font-mono text-[10px]">
               {onlineAgents}/{agents.length} online
             </Badge>
           </SidebarGroupLabel>
@@ -146,11 +154,13 @@ export function AppSidebar({
                   <SidebarMenuItem key={agent.id}>
                     <SidebarMenuButton>
                       <BotIcon />
-                      <span className="flex w-full items-center justify-between">
-                        <span>@{agent.alias}</span>
+                      <span className="flex w-full items-center justify-between gap-2">
+                        <span className="truncate font-mono text-xs">@{agent.alias}</span>
                         <span
-                          className={`h-2 w-2 rounded-full ${agent.lastActiveAt ? "bg-status-completed" : "bg-muted"
-                            }`}
+                          aria-hidden="true"
+                          className={`size-1.5 shrink-0 rounded-full ${
+                            agent.lastActiveAt ? "bg-emerald-500" : "bg-neutral-400"
+                          }`}
                         />
                       </span>
                     </SidebarMenuButton>
@@ -162,7 +172,7 @@ export function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border">
         <NavUser
           user={{
             name: user.name,
@@ -175,4 +185,3 @@ export function AppSidebar({
     </Sidebar>
   )
 }
-
