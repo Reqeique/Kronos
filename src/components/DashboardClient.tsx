@@ -15,12 +15,14 @@ import { TaskRunsTable } from "@/components/task-runs-table"
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+  CardFrame,
+  CardFrameAction,
+  CardFrameDescription,
+  CardFrameHeader,
+  CardFrameTitle,
 } from "@/components/ui/card"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useEventStream } from "@/hooks/useEventStream"
 import { toast } from "sonner"
 
@@ -360,30 +362,31 @@ export default function DashboardClient({
 
               {activeSection === "calendar" ? (
                 <div className="px-4 pb-4 lg:px-6">
-                  <Card>
-                    <CardHeader className="relative pb-3">
-                      <CardTitle>Calendar</CardTitle>
-                      <CardDescription>
-                        Schedule and inspect tasks by day, week, or month.
-                      </CardDescription>
-                      <div className="absolute right-4 top-4">
-                        <ToggleGroup
-                          type="single"
+                  <CardFrame>
+                    <CardFrameHeader>
+                      <CardFrameTitle>Calendar</CardFrameTitle>
+                      <CardFrameDescription>
+                        Schedule and inspect agent time blocks by day, week, or month.
+                      </CardFrameDescription>
+                      <CardFrameAction>
+                        <Tabs
                           value={view}
                           onValueChange={(next) => {
                             if (next) setView(next as CalView)
                           }}
-                          variant="outline"
                         >
-                          <ToggleGroupItem value="timeGridDay">Day</ToggleGroupItem>
-                          <ToggleGroupItem value="timeGridWeek">Week</ToggleGroupItem>
-                          <ToggleGroupItem value="dayGridMonth">Month</ToggleGroupItem>
-                        </ToggleGroup>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                      <div className="flex min-h-[620px]">
-                        <div className="flex-1 border-t border-border">
+                          <TabsList size="sm">
+                            <TabsTrigger value="timeGridDay">Day</TabsTrigger>
+                            <TabsTrigger value="timeGridWeek">Week</TabsTrigger>
+                            <TabsTrigger value="dayGridMonth">Month</TabsTrigger>
+                          </TabsList>
+                        </Tabs>
+                      </CardFrameAction>
+                    </CardFrameHeader>
+                    <Card className="overflow-hidden">
+                      <CardContent className="p-0">
+                        <div className="flex min-h-[620px]">
+                          <div className="min-w-0 flex-1">
                           <CalendarView
                             key={view}
                             events={events}
@@ -399,9 +402,10 @@ export default function DashboardClient({
                             onClose={() => setSelectedTaskRunId(null)}
                           />
                         ) : null}
-                      </div>
-                    </CardContent>
-                  </Card>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </CardFrame>
                 </div>
               ) : null}
             </div>
