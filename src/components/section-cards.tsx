@@ -20,7 +20,7 @@ interface SectionCardsProps {
 
 export function SectionCards({ stats }: SectionCardsProps) {
   return (
-    <div className="*:data-[slot=card]:shadow-xs grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card lg:px-6">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-4 px-4 lg:px-6">
       <Card className="@container/card">
         <CardHeader className="relative">
           <CardDescription>Active Tasks</CardDescription>
