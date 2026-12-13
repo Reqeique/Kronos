@@ -4,6 +4,7 @@ import * as React from "react"
 import { EyeIcon, SendIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/StatusBadge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -134,17 +135,7 @@ export function TaskRunsTable({ taskRuns, onOpenDetails }: TaskRunsTableProps) {
                           @{run.agent?.alias ?? "unknown"}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant="outline"
-                            className="border"
-                            style={{
-                              backgroundColor: `${color}1A`,
-                              borderColor: `${color}66`,
-                              color: "var(--foreground)",
-                            }}
-                          >
-                            {run.status}
-                          </Badge>
+                          <StatusBadge status={run.status} size="sm" />
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline" className="text-xs">

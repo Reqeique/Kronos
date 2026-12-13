@@ -78,7 +78,8 @@
     "temporal-polyfill": "^0.3.0",
     "uuid": "^13.0.0",
     "vaul": "^1.1.2",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "@base-ui/react": "^1.9.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",
@@ -97,8 +98,9 @@
     "eslint-config-next": "^16.1.6",
     "jsdom": "^28.1.0",
     "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.17",
+    "tailwindcss": "^4.1.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "@tailwindcss/postcss": "^4.1.0"
   }
 }

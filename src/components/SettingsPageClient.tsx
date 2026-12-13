@@ -112,8 +112,8 @@ export default function SettingsPageClient({ initialAgents }: SettingsPageClient
                     <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
                     <p className="text-sm text-muted-foreground">Manage bridge tokens, agent aliases, and editor defaults.</p>
                 </div>
-                <Button variant="outline" asChild>
-                    <Link href="/dashboard">Back to Dashboard</Link>
+                <Button variant="outline" render={<Link href="/dashboard" />}>
+                    Back to Dashboard
                 </Button>
             </div>
 
